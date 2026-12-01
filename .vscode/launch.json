@@ -1,0 +1,25 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "Jalankan FinSmart",
+      "request": "launch",
+      "mainClass": "app.Main",
+      "projectName": "ProjekPBO",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "vmArgs": "-Dfile.encoding=UTF-8"
+    },
+    {
+      "type": "java",
+      "name": "Jalankan 18 Skenario Pengujian",
+      "request": "launch",
+      "mainClass": "app.test.TestRunner",
+      "projectName": "ProjekPBO",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "vmArgs": "-Dfile.encoding=UTF-8"
+    }
+  ]
+}

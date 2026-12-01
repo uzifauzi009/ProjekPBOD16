@@ -1,0 +1,17 @@
+# Compiled output
+build/
+out/
+
+# IDE / OS
+.idea/
+*.iml
+Thumbs.db
+.DS_Store
+
+# Java crash logs
+hs_err_pid*
+replay_pid*
+
+# Catatan: folder data/ sengaja TIDAK diabaikan agar data contoh
+# dapat disertakan bila diperlukan. Hapus baris komentar ini dan
+# tambahkan "data/" jika data pengguna tidak ingin disimpan di repositori.
