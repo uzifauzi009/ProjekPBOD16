@@ -9,7 +9,7 @@ if ($LASTEXITCODE -ne 0) {
 
 Push-Location $root
 try {
-    & java -cp "build\classes" app.Main
+    & java -cp "build\classes;lib\*" app.Main
 } finally {
     Pop-Location
 }

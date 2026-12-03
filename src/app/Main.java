@@ -2,7 +2,7 @@ package app;
 
 import app.model.RiskProfile;
 import app.model.User;
-import app.repository.CsvDataRepository;
+import app.repository.MySqlDataRepository;
 import app.service.FinanceManager;
 import app.ui.MainFrame;
 import app.ui.Ui;
@@ -17,8 +17,8 @@ import java.nio.file.Path;
 /**
  * Entry point aplikasi FinSmart.
  *
- * Jalankan dari root proyek D:\\ProjekPBO agar folder data CSV berada di
- * D:\\ProjekPBO\\data.
+ * Jalankan dari root proyek D:\ProjekPBO agar config/db.properties dan
+ * folder data/ (untuk migrasi CSV lama) ditemukan.
  */
 public final class Main {
     private static final double SALDO_AWAL_DEMO = 10_000_000;
@@ -38,38 +38,22 @@ public final class Main {
         }
         Ui.installDefaults();
 
-        Path folderData = Path.of(System.getProperty("user.dir"), "data");
-        CsvDataRepository repository = new CsvDataRepository(folderData);
+        Path root = Path.of(System.getProperty("user.dir")).toAbsolutePath();
+        MySqlDataRepository repository;
         User user;
         try {
+            repository = new MySqlDataRepository(root);
+            System.out.println("Database: " + repository.getLokasiData()
+                    + " -> " + repository.getDatabaseUrl());
             user = repository.load();
             if (user == null) {
                 user = new User("Pengguna", SALDO_AWAL_DEMO, RiskProfile.MODERAT);
                 repository.save(user);
             }
         } catch (IOException e) {
-            int pilihan = JOptionPane.showConfirmDialog(
-                    null,
-                    "Data CSV tidak dapat dimuat:\n" + e.getMessage()
-                            + "\n\nMulai dengan data baru? Data lama tidak dihapus otomatis.",
-                    "Gagal memuat data",
-                    JOptionPane.YES_NO_OPTION,
-                    JOptionPane.ERROR_MESSAGE);
-            if (pilihan != JOptionPane.YES_OPTION) {
-                System.exit(1);
-                return;
-            }
-            user = new User("Pengguna", SALDO_AWAL_DEMO, RiskProfile.MODERAT);
-            try {
-                repository.save(user);
-            } catch (IOException ex) {
-                JOptionPane.showMessageDialog(null,
-                        "Gagal membuat data awal:\n" + ex.getMessage(),
-                        "Kesalahan penyimpanan",
-                        JOptionPane.ERROR_MESSAGE);
-                System.exit(1);
-                return;
-            }
+            tampilkanKesalahanDatabase(e);
+            System.exit(1);
+            return;
         }
 
         FinanceManager manager = new FinanceManager(user, repository);
@@ -78,5 +62,25 @@ public final class Main {
         // Dipanggil setelah window tampil agar Windows benar-benar menerapkan
         // maximize dan tidak memotong sidebar pada layar High-DPI.
         frame.setExtendedState(frame.getExtendedState() | JFrame.MAXIMIZED_BOTH);
+    }
+
+    private static void tampilkanKesalahanDatabase(IOException e) {
+        String pesan = """
+                Aplikasi tidak dapat menggunakan database MySQL/MariaDB XAMPP.
+
+                %s
+
+                Periksa langkah berikut:
+                1. MySQL sudah di-start dari XAMPP Control Panel.
+                2. Database dan user sudah dibuat (jalankan database/setup.sql).
+                3. Konfigurasi config/db.properties sudah benar.
+                4. File lib/mariadb-java-client-3.4.1.jar tersedia di folder lib.
+                """.formatted(e.getMessage());
+        System.err.println(pesan);
+        JOptionPane.showMessageDialog(
+                null,
+                pesan,
+                "Koneksi database gagal",
+                JOptionPane.ERROR_MESSAGE);
     }
 }

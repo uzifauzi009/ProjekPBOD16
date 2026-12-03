@@ -2,7 +2,7 @@
 
 Aplikasi desktop Java untuk tugas **Pemrograman Berorientasi Objek (PBO)**. Proyek ini merupakan implementasi tahap OOP dari rancangan OOA/OOD **Personal Finance & Investment Simulator**.
 
-Aplikasi dapat dijalankan **langsung dari VS Code** tanpa NetBeans, Maven, atau Gradle. Hanya membutuhkan **JDK 17+** dan ekstensi Java untuk VS Code.
+Aplikasi dapat dijalankan **langsung dari VS Code** tanpa NetBeans, Maven, atau Gradle. Kebutuhan utama: **JDK 17+**, **XAMPP (MySQL/MariaDB)**, dan ekstensi Java untuk VS Code. Driver JDBC MariaDB/MySQL sudah disertakan di `lib/`.
 
 ---
 
@@ -22,7 +22,7 @@ Aplikasi dapat dijalankan **langsung dari VS Code** tanpa NetBeans, Maven, atau 
 | 10 | Simulasi investasi | Skenario Bull, Normal, Bear dengan rumus berbeda per subclass aset. |
 | 11 | Evaluasi risiko | Memberi peringatan jika alokasi menyimpang lebih dari 10 poin persen. |
 | 12 | Laporan keuangan | Ringkasan pemasukan, pengeluaran, arus kas, dan seluruh transaksi. |
-| 13 | Penyimpanan CSV | Data otomatis disimpan ke folder `data/` setiap ada perubahan. |
+| 13 | Penyimpanan MySQL (XAMPP) | Data otomatis disimpan ke database `finsmart` setiap ada perubahan. |
 
 Data awal saat pertama kali dijalankan:
 
@@ -31,6 +31,10 @@ Data awal saat pertama kali dijalankan:
 - Profil risiko: `Moderat`
 - Portofolio dan transaksi masih kosong
 
+Jika database masih kosong dan folder `data/` berisi CSV lama, aplikasi akan
+**memigrasikan data CSV tersebut ke MySQL/MariaDB secara otomatis** pada saat pertama
+kali dijalankan. File CSV tidak dihapus.
+
 ---
 
 ## 2. Cara Menjalankan di VS Code
@@ -38,9 +42,40 @@ Data awal saat pertama kali dijalankan:
 ### Persiapan
 
 1. Install **JDK 17 atau lebih baru**.
-2. Install VS Code.
-3. Install ekstensi **Extension Pack for Java** (`vscjava.vscode-java-pack`).
-4. Buka folder proyek:
+2. Install **XAMPP**, lalu buka **XAMPP Control Panel** dan klik **Start** pada
+   **MySQL** (Apache tidak wajib dinyalakan kecuali ingin membuka phpMyAdmin).
+3. Install VS Code dan ekstensi **Extension Pack for Java** (`vscjava.vscode-java-pack`).
+4. Siapkan database. Dari terminal PowerShell di folder proyek:
+
+   ```powershell
+   powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\setup-db.ps1
+   ```
+
+   Script memakai `mysql.exe` bawaan XAMPP. Tekan Enter jika password
+   `root` kosong (default XAMPP). Script membuat:
+   - database: `finsmart`
+   - user database: `finsmart`
+   - password: `finsmart123`
+
+   Jika ingin manual: buka **phpMyAdmin** (`http://localhost/phpmyadmin`), pilih
+   tab **SQL**, lalu tempel/import isi [`database/setup.sql`](database/setup.sql).
+
+5. Sesuaikan [`config/db.properties`](config/db.properties) bila user/password
+   database Anda berbeda. Konfigurasi default:
+
+   ```properties
+   db.url=jdbc:mariadb://localhost:3306/finsmart
+   db.user=finsmart
+   db.password=finsmart123
+   ```
+
+6. Cek koneksi database:
+
+   ```powershell
+   powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\check-db.ps1
+   ```
+
+7. Buka folder proyek:
 
    ```text
    D:\ProjekPBO
@@ -54,6 +89,8 @@ Data awal saat pertama kali dijalankan:
 2. Pilih konfigurasi:
    - `Jalankan FinSmart` untuk menjalankan aplikasi.
    - `Jalankan 18 Skenario Pengujian` untuk menjalankan pengujian.
+   - `Cek Database MySQL XAMPP` untuk memeriksa koneksi dan isi database.
+   - `Uji Round-trip Database` untuk menguji simpan/muat ke `finsmart_test`.
 3. Tekan `F5`.
 
 ### Cara 2 - Terminal VS Code
@@ -94,7 +131,7 @@ test.bat
 ```powershell
 $files = Get-ChildItem -Path src -Recurse -Filter *.java | ForEach-Object { $_.FullName }
 javac --release 17 -encoding UTF-8 -d build\classes $files
-java -cp build\classes app.Main
+java -cp "build\classes;lib\*" app.Main
 ```
 
 ---
@@ -108,17 +145,27 @@ D:\ProjekPBO
 │   ├── launch.json
 │   ├── settings.json
 │   └── tasks.json
-├── data/                         # dibuat otomatis saat aplikasi pertama dijalankan
+├── config/
+│   ├── db.properties             # koneksi MySQL/MariaDB XAMPP
+│   └── db.properties.example
+├── data/                         # CSV lama; dipakai sekali untuk migrasi
 │   ├── user.csv
 │   ├── transactions.csv
 │   ├── goals.csv
 │   └── portfolio.csv
+├── database/
+│   └── setup.sql                 # membuat user + database MySQL
 ├── docs/
 │   ├── PEMETAAN_OOP.md
 │   └── PENGUJIAN.md
+├── lib/
+│   └── mariadb-java-client-3.4.1.jar # driver JDBC MariaDB/MySQL
 ├── scripts/
 │   ├── build.ps1
+│   ├── check-db.ps1
 │   ├── run.ps1
+│   ├── setup-db.ps1
+│   ├── test-db.ps1
 │   └── test.ps1
 ├── src/app/
 │   ├── Main.java
@@ -142,12 +189,16 @@ D:\ProjekPBO
 │   │   ├── Transaction.java
 │   │   └── User.java
 │   ├── repository/
-│   │   ├── CsvDataRepository.java
+│   │   ├── CsvDataRepository.java    # legacy/migrasi CSV
 │   │   ├── CsvUtil.java
-│   │   └── DataRepository.java
+│   │   ├── DatabaseConfig.java
+│   │   ├── DataRepository.java
+│   │   └── MySqlDataRepository.java
 │   ├── service/
 │   │   └── FinanceManager.java
 │   ├── test/
+│   │   ├── DatabaseCheck.java
+│   │   ├── DatabaseRoundTripCheck.java
 │   │   └── TestRunner.java
 │   └── ui/
 │       ├── DashboardPanel.java
@@ -216,7 +267,8 @@ Asset
 
 - `Transaction` dan `Asset` adalah abstract class.
 - `Simulatable` adalah interface untuk kemampuan simulasi.
-- `DataRepository` adalah interface penyimpanan; implementasinya `CsvDataRepository`.
+- `DataRepository` adalah interface penyimpanan. Implementasi utama adalah
+  `MySqlDataRepository`; `CsvDataRepository` dipertahankan untuk migrasi data lama.
 
 ### 4.7 Association, Aggregation, Composition
 
@@ -290,7 +342,7 @@ Proyek memiliki **18 skenario pengujian** yang dijalankan tanpa JUnit agar tidak
 Atau:
 
 ```powershell
-java -cp build\classes app.test.TestRunner
+java -cp "build\classes;lib\*" app.test.TestRunner
 ```
 
 Hasil terakhir:
@@ -301,34 +353,149 @@ HASIL AKHIR: 18 LULUS, 0 GAGAL, TOTAL 18 SKENARIO
 
 Rincian seluruh skenario ada di [`docs/PENGUJIAN.md`](docs/PENGUJIAN.md).
 
-Test runner membuat direktori sementara secara otomatis sehingga data asli di folder `data/` tidak terpengaruh.
+Test runner membuat direktori sementara secara otomatis sehingga data asli di folder `data/` tidak terpengaruh. Pemeriksaan koneksi dan migrasi database dilakukan terpisah:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\check-db.ps1
+```
+
+Uji simpan/muat database memakai database terpisah `finsmart_test`, sehingga data
+asli di `finsmart` tidak terhapus:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\test-db.ps1
+```
+
+Hasil yang diharapkan:
+
+```text
+ROUND TRIP MYSQL/MARIADB: LULUS
+Database uji: MySQL - finsmart_test
+```
 
 ---
 
-## 6. Penyimpanan Data CSV
+## 6. Penyimpanan Data MySQL (XAMPP)
 
-Data disimpan otomatis di `D:\ProjekPBO\data` saat aplikasi dijalankan dari folder proyek.
+Data utama disimpan ke MySQL/MariaDB, bukan lagi ke CSV. CSV hanya dipakai untuk
+migrasi satu kali dari versi sebelumnya.
 
-| File | Isi |
+### 6.1 Setup database
+
+1. Buka **XAMPP Control Panel**.
+2. Klik **Start** pada **MySQL** (Apache hanya diperlukan untuk phpMyAdmin).
+3. Jalankan:
+
+   ```powershell
+   powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\setup-db.ps1
+   ```
+
+4. Jika password `root` kosong (default XAMPP), langsung tekan Enter.
+   Jika password `root` sudah diubah, jalankan dengan parameter:
+
+   ```powershell
+   powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\setup-db.ps1 -AdminPassword "password-root-anda"
+   ```
+
+Atau manual melalui phpMyAdmin:
+
+1. Buka `http://localhost/phpmyadmin`.
+2. Pilih tab **SQL**.
+3. Salin isi `database/setup.sql`, lalu klik **Go**.
+
+Konfigurasi koneksi ada di `config/db.properties`:
+
+```properties
+db.url=jdbc:mariadb://localhost:3306/finsmart
+db.user=finsmart
+db.password=finsmart123
+```
+
+Nilai dapat ditimpa dengan environment variable:
+`FINSMART_DB_URL`, `FINSMART_DB_USER`, `FINSMART_DB_PASSWORD`.
+
+Script setup juga membuat database `finsmart_test` untuk pengujian round-trip.
+Database tersebut hanya dipakai oleh `scripts/test-db.ps1` dan tidak menyentuh
+data asli di `finsmart`.
+
+### 6.2 Skema tabel
+
+Tabel dibuat otomatis oleh `MySqlDataRepository` saat aplikasi pertama kali
+terhubung.
+
+| Tabel | Isi |
 |---|---|
-| `user.csv` | Nama, saldo kas, profil risiko. |
-| `transactions.csv` | ID, tanggal, tipe, nominal, keterangan, kategori/sumber. |
-| `goals.csv` | Nama target, nominal target, dana terkumpul. |
-| `portfolio.csv` | Jenis, kode, nama aset, harga per unit, jumlah unit. |
+| `pengguna` | Nama, saldo kas, profil risiko. |
+| `transaksi` | Tanggal, tipe, nominal, keterangan, kategori/sumber. |
+| `target_tabungan` | Nama target, nominal target, dana terkumpul. |
+| `portofolio_aset` | Jenis, kode, nama aset, harga per unit, jumlah unit. |
 
-Jika ingin memulai dari data awal lagi:
+Relasi:
 
-1. Tutup aplikasi.
-2. Hapus/rename folder `data/`.
-3. Jalankan aplikasi kembali.
+- `pengguna` 1 --- * `transaksi`
+- `pengguna` 1 --- * `target_tabungan`
+- `pengguna` 1 --- * `portofolio_aset`
+
+Semua tabel anak memakai foreign key `pengguna_id` dengan `ON DELETE CASCADE`.
+Aplikasi ini single user, sehingga `pengguna.id` selalu bernilai `1`.
+
+### 6.3 Migrasi CSV lama
+
+Saat database masih kosong dan `data/user.csv` ada, aplikasi otomatis:
+
+1. membaca data CSV lama,
+2. menyimpannya ke MySQL/MariaDB,
+3. menjalankan aplikasi dengan data tersebut.
+
+File CSV tidak dihapus. Jika database sudah berisi pengguna, CSV diabaikan.
+
+### 6.4 Melihat data
+
+Gunakan phpMyAdmin, atau terminal XAMPP:
+
+```powershell
+C:\xampp\mysql\bin\mysql.exe -u finsmart -pfinsmart123 -D finsmart -e "SELECT * FROM pengguna;"
+C:\xampp\mysql\bin\mysql.exe -u finsmart -pfinsmart123 -D finsmart -e "SELECT * FROM transaksi;"
+```
+
+Di phpMyAdmin, database `finsmart` akan muncul di sidebar setelah aplikasi
+pertama kali dijalankan.
+
+### 6.5 Reset data
+
+Untuk mengosongkan database dan memulai dari data awal lagi:
+
+```sql
+TRUNCATE TABLE transaksi;
+TRUNCATE TABLE target_tabungan;
+TRUNCATE TABLE portofolio_aset;
+TRUNCATE TABLE pengguna;
+```
+
+Atau lewat phpMyAdmin: pilih database `finsmart`, tab **SQL**, jalankan perintah
+di atas. Setelah itu jalankan aplikasi. Jika masih ada `data/user.csv`, data CSV
+akan dimigrasikan lagi. Pindahkan/rename folder `data/` bila ingin benar-benar
+mulai dari data awal.
+
+### 6.6 Troubleshooting
+
+| Gejala | Perbaikan |
+|---|---|
+| `Connection refused` | Start **MySQL** dari XAMPP Control Panel. |
+| `Access denied for user 'finsmart'` | Jalankan `database/setup.sql` atau `scripts/setup-db.ps1`; periksa `config/db.properties`. |
+| `Unknown database 'finsmart'` | Jalankan `database/setup.sql` atau `scripts/setup-db.ps1`. |
+| `Driver JDBC MariaDB/MySQL tidak ditemukan` | Pastikan `lib/mariadb-java-client-3.4.1.jar` ada dan classpath memakai `lib\*`. |
+| Port 3306 sudah dipakai aplikasi lain | Hentikan aplikasi tersebut atau ubah port MySQL XAMPP dan `db.url`. |
+| Tabel belum ada | Jalankan aplikasi atau `scripts/check-db.ps1`; skema dibuat otomatis. |
 
 ---
 
 ## 7. Batasan Versi
 
 - Aplikasi desktop satu pengguna (single user).
+- Database MySQL/MariaDB berjalan lokal melalui XAMPP di komputer yang sama.
 - Harga aset adalah data master statis untuk kebutuhan simulasi, bukan harga pasar real-time.
-- Belum ada autentikasi/login.
+- Belum ada autentikasi/login aplikasi; autentikasi hanya pada koneksi database.
 - Fokus proyek adalah penerapan OOP, bukan aplikasi produksi.
 
 ---

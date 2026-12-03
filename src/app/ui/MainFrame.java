@@ -124,7 +124,7 @@ public class MainFrame extends JFrame {
         footer.setOpaque(false);
         footer.setLayout(new BoxLayout(footer, BoxLayout.Y_AXIS));
         footer.setBorder(new EmptyBorder(10, 22, 22, 18));
-        JLabel info = new JLabel("<html><body style='width:175px'>Data tersimpan otomatis<br>ke folder CSV.</body></html>");
+        JLabel info = new JLabel("<html><body style='width:175px'>Data tersimpan otomatis<br>ke database MySQL (XAMPP).</body></html>");
         info.setFont(new Font("Segoe UI", Font.PLAIN, 11));
         info.setForeground(new Color(137, 153, 178));
         JLabel path = new JLabel("<html><body style='width:175px'>" + Ui.escapeHtml(manager.getLokasiData()) + "</body></html>");
@@ -260,7 +260,7 @@ public class MainFrame extends JFrame {
                 new EmptyBorder(7, 24, 7, 24)));
         statusLabel.setFont(new Font("Segoe UI", Font.PLAIN, 11));
         statusLabel.setForeground(Ui.MUTED);
-        JLabel autoSave = new JLabel("Penyimpanan CSV aktif");
+        JLabel autoSave = new JLabel("Database MySQL aktif");
         autoSave.setFont(new Font("Segoe UI", Font.PLAIN, 11));
         autoSave.setForeground(Ui.GREEN);
         bar.add(statusLabel, BorderLayout.WEST);

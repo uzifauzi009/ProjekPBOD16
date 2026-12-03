@@ -24,7 +24,9 @@ Dokumen ini menjelaskan hubungan antara rancangan OOA/OOD dan implementasi kode 
 │ User, Portfolio, Asset,      │  │  (interface)           │
 │ Transaction, SavingGoal,     │  │        ▲               │
 │ RiskProfile, Scenario        │  │        │ implements      │
-└──────────────────────────────┘  │  CsvDataRepository     │
+└──────────────────────────────┘  │  MySqlDataRepository   │
+                                  │  CsvDataRepository     │
+                                  │  (migrasi CSV lama)    │
                                   └────────────────────────┘
 ```
 
@@ -50,8 +52,10 @@ Pemisahan ini menerapkan **single responsibility**: model menyimpan data dan atu
 | `Gold` | Class | Emas sebagai aset lindung nilai. |
 | `Scenario` | Enum | Skenario Bull/Normal/Bear dan faktor per jenis aset. |
 | `Simulatable` | Interface | Kontrak `simulateValue(Scenario)`. |
-| `DataRepository` | Interface | Kontrak `save(User)` dan `load()`. |
-| `CsvDataRepository` | Class | Implementasi persistensi CSV. |
+| `DataRepository` | Interface | Kontrak `save(User)`, `load()`, dan lokasi penyimpanan. |
+| `MySqlDataRepository` | Class | Implementasi persistensi utama ke MySQL/MariaDB (XAMPP). |
+| `CsvDataRepository` | Class | Implementasi persistensi CSV untuk migrasi data lama. |
+| `DatabaseConfig` | Class | Membaca konfigurasi koneksi dari `config/db.properties`. |
 | `FinanceManager` | Class | Logika bisnis dan koordinasi penyimpanan. |
 | `InvalidAmountException` | Exception | Nominal/unit tidak valid. |
 | `InsufficientBalanceException` | Exception | Saldo kas tidak cukup. |
@@ -67,7 +71,9 @@ Pemisahan ini menerapkan **single responsibility**: model menyimpan data dan atu
 - Entry point: `src/app/Main.java`.
 - Build: `scripts/build.ps1`.
 - Run: `scripts/run.ps1`, `run.bat`, atau F5 di VS Code.
-- Data CSV di folder `data/`.
+- Database utama: MySQL/MariaDB dari XAMPP, database `finsmart`.
+- Skema tabel dibuat otomatis oleh `MySqlDataRepository`.
+- Data CSV lama di folder `data/` dimigrasikan otomatis saat database masih kosong.
 - GUI Swing dengan enam tab fungsional.
 
 ### 3.b Class, Object, Constructor, Encapsulation, Inheritance, Polymorphism, Abstraction
@@ -105,7 +111,8 @@ public double simulasi(Scenario scenario) {
 | `User` ke `Portfolio` | Composition | `new Portfolio()` di dalam constructor `User`; portofolio menjadi bagian dari User. |
 | `User` ke `Transaction` | Composition | `new ArrayList<>()` di dalam `User`; transaksi tidak berdiri sendiri. |
 | `User` ke `SavingGoal` | Composition | Daftar target tabungan dibuat dan dimiliki User. |
-| `CsvDataRepository` ke `DataRepository` | Realization | `implements DataRepository`. |
+| `MySqlDataRepository` ke `DataRepository` | Realization | `implements DataRepository`. |
+| `CsvDataRepository` ke `DataRepository` | Realization | `implements DataRepository` untuk migrasi data lama. |
 
 ### 3.d Exception Handling dan Collection
 
@@ -155,7 +162,7 @@ setoran > saldo                 -> InsufficientBalanceException
 3. Pastikan saldo mencukupi.
 4. Salin aset ke portofolio.
 5. Kurangi saldo.
-6. Simpan ke CSV.
+6. Simpan ke database MySQL.
 
 #### Penjualan aset
 
@@ -164,7 +171,7 @@ setoran > saldo                 -> InsufficientBalanceException
 3. Kurangi unit aset.
 4. Tambah saldo sebesar `hargaPerUnit × unit`.
 5. Hapus aset dari portofolio jika unit menjadi nol.
-6. Simpan ke CSV.
+6. Simpan ke database MySQL.
 
 #### Evaluasi risiko
 
@@ -203,7 +210,7 @@ Pengguna
       -> new Expense(...)
       -> User.tambahTransaksi(...)
       -> User.ubahSaldo(-nominal)
-      -> CsvDataRepository.save(user)
+      -> MySqlDataRepository.save(user)
   -> UI menampilkan konfirmasi dan me-refresh tabel
 ```
 
@@ -218,7 +225,7 @@ Pengguna
       -> validasi saldo
       -> Portfolio.beli(asset, unit)
       -> User.ubahSaldo(-total)
-      -> CsvDataRepository.save(user)
+      -> MySqlDataRepository.save(user)
   -> UI refresh tabel portofolio dan alokasi
 ```
 

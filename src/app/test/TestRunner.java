@@ -52,7 +52,7 @@ public final class TestRunner {
         skenario("Setoran tabungan melebihi saldo ditolak", TestRunner::ujiTabunganSaldoKurang);
         skenario("Polimorfisme rumus simulasi tiap aset", TestRunner::ujiPolimorfisme);
         skenario("Simulasi portofolio menjumlahkan semua aset", TestRunner::ujiSimulasiPortofolio);
-        skenario("Penyimpanan dan pemuatan CSV (termasuk koma)", TestRunner::ujiCsvRoundTrip);
+        skenario("Penyimpanan dan pemuatan CSV legacy (termasuk koma)", TestRunner::ujiCsvRoundTrip);
         skenario("Peringatan penyimpangan alokasi risiko", TestRunner::ujiPenyimpanganAlokasi);
         skenario("Perhitungan kekayaan bersih", TestRunner::ujiKekayaanBersih);
         skenario("Koleksi dilindungi dari perubahan langsung", TestRunner::ujiKoleksiTerlindungi);

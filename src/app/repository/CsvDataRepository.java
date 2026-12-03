@@ -54,6 +54,11 @@ public class CsvDataRepository implements DataRepository {
     }
 
     @Override
+    public String getLokasiData() {
+        return "CSV - " + folder;
+    }
+
+    @Override
     public void save(User user) throws IOException {
         if (user == null) {
             throw new IllegalArgumentException("User tidak boleh null.");

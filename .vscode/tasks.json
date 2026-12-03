@@ -49,6 +49,45 @@
         "isDefault": true
       },
       "problemMatcher": []
+    },
+    {
+      "label": "Setup Database XAMPP",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\scripts\\setup-db.ps1"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Cek Database XAMPP",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\scripts\\check-db.ps1"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Test Database Round-trip",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\scripts\\test-db.ps1"
+      ],
+      "problemMatcher": []
     }
   ]
 }

@@ -75,7 +75,7 @@ public class LaporanPanel extends JPanel implements Refreshable {
         JPanel header = new JPanel(new BorderLayout());
         header.setOpaque(false);
         header.add(Ui.label("Ringkasan"), BorderLayout.WEST);
-        JLabel lokasi = Ui.muted("CSV: " + manager.getLokasiData());
+        JLabel lokasi = Ui.muted("DB: " + manager.getLokasiData());
         lokasi.setToolTipText(manager.getLokasiData());
         header.add(lokasi, BorderLayout.EAST);
         card.add(header, BorderLayout.NORTH);
@@ -91,7 +91,7 @@ public class LaporanPanel extends JPanel implements Refreshable {
 
         JPanel actions = new JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 8, 0));
         actions.setOpaque(false);
-        JButton simpan = Ui.primaryButton("Simpan CSV Sekarang");
+        JButton simpan = Ui.primaryButton("Simpan ke Database");
         simpan.addActionListener(e -> simpanData());
         JButton segarkan = Ui.secondaryButton("Segarkan");
         segarkan.addActionListener(e -> frame.refreshAll());
@@ -119,7 +119,7 @@ public class LaporanPanel extends JPanel implements Refreshable {
     private void simpanData() {
         try {
             manager.simpan();
-            frame.showStatus("Data berhasil disimpan ke CSV.");
+            frame.showStatus("Data berhasil disimpan ke database MySQL.");
         } catch (IOException e) {
             Ui.showError(this, "Gagal menyimpan data", e);
         }
@@ -157,7 +157,7 @@ public class LaporanPanel extends JPanel implements Refreshable {
                 + "• Setoran tabungan memindahkan kas ke dana tabungan.\n"
                 + "• Pembelian/penjualan aset tidak dihitung sebagai\n"
                 + "  pemasukan/pengeluaran, tetapi mengubah komposisi aset.\n"
-                + "• Data disimpan otomatis dalam format CSV.\n";
+                + "• Data disimpan otomatis ke database MySQL (XAMPP).\n";
         laporanArea.setText(laporan);
         laporanArea.setCaretPosition(0);
 

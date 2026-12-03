@@ -12,7 +12,6 @@ import app.model.SavingGoal;
 import app.model.Scenario;
 import app.model.Transaction;
 import app.model.User;
-import app.repository.CsvDataRepository;
 import app.repository.DataRepository;
 
 import java.io.IOException;
@@ -24,7 +23,7 @@ import java.util.Objects;
 
 /**
  * Lapisan logika bisnis utama. Semua perubahan data pengguna dan penyimpanan
- * CSV dikoordinasikan dari kelas ini.
+ * ke media persisten dikoordinasikan dari kelas ini.
  */
 public class FinanceManager {
     private static final double TOLERANSI_ALOKASI = 10.0;
@@ -51,10 +50,7 @@ public class FinanceManager {
     }
 
     public String getLokasiData() {
-        if (repo instanceof CsvDataRepository csv) {
-            return csv.getFolder().toString();
-        }
-        return "-";
+        return repo.getLokasiData();
     }
 
     public void catatPemasukan(double nominal, String sumber, String keterangan)

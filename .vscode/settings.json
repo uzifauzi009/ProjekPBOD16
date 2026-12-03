@@ -3,6 +3,9 @@
     "src"
   ],
   "java.project.outputPath": "build/classes",
+  "java.project.referencedLibraries": [
+    "lib/**/*.jar"
+  ],
   "java.configuration.updateBuildConfiguration": "automatic",
   "java.debug.settings.onBuildFailureProceed": true,
   "files.encoding": "utf8",

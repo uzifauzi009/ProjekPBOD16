@@ -20,6 +20,31 @@
       "cwd": "${workspaceFolder}",
       "console": "integratedTerminal",
       "vmArgs": "-Dfile.encoding=UTF-8"
+    },
+    {
+      "type": "java",
+      "name": "Cek Database MySQL XAMPP",
+      "request": "launch",
+      "mainClass": "app.test.DatabaseCheck",
+      "projectName": "ProjekPBO",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "vmArgs": "-Dfile.encoding=UTF-8"
+    },
+    {
+      "type": "java",
+      "name": "Uji Round-trip Database",
+      "request": "launch",
+      "mainClass": "app.test.DatabaseRoundTripCheck",
+      "projectName": "ProjekPBO",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "vmArgs": "-Dfile.encoding=UTF-8",
+      "env": {
+        "FINSMART_DB_URL": "jdbc:mariadb://localhost:3306/finsmart_test",
+        "FINSMART_DB_USER": "finsmart",
+        "FINSMART_DB_PASSWORD": "finsmart123"
+      }
     }
   ]
 }

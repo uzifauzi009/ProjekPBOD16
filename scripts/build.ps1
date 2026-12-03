@@ -23,6 +23,11 @@ if (-not $files) {
     Write-Error "Tidak ada berkas .java di folder src."
 }
 
+$jdbcJar = Join-Path $root "lib\mariadb-java-client-3.4.1.jar"
+if (-not (Test-Path $jdbcJar)) {
+    Write-Warning "lib\mariadb-java-client-3.4.1.jar tidak ditemukan. Kompilasi tetap jalan, tetapi aplikasi tidak dapat terhubung ke MySQL XAMPP."
+}
+
 Write-Host "Mengompilasi $($files.Count) berkas Java..."
 & javac --release 17 -encoding UTF-8 -d $out $files
 if ($LASTEXITCODE -ne 0) {
